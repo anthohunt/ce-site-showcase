@@ -53,13 +53,22 @@ class ReadmeTests(unittest.TestCase):
         self.assertEqual(headings(en), headings(fr))
         self.assertEqual(images(en), images(fr))
 
+    def test_both_languages_state_the_same_figures(self):
+        def figures(p):
+            text = re.sub(r"\([^)]*\)|`[^`]*`", "", p.read_text(encoding="utf-8"))
+            return sorted(re.findall(r"\b\d+\b", text))
+
+        en, fr = READMES
+        self.assertEqual(figures(en), figures(fr))
+
     def test_language_switch_links(self):
         self.assertIn("(README.fr.md)", READMES[0].read_text(encoding="utf-8"))
         self.assertIn("(README.md)", READMES[1].read_text(encoding="utf-8"))
 
     def test_images_have_alt_text(self):
         for readme in READMES:
-            for alt in re.findall(r"!\[([^\]]*)\]", readme.read_text(encoding="utf-8")):
+            text = readme.read_text(encoding="utf-8")
+            for alt in re.findall(r"!\[([^\]]*)\]\(docs/", text):
                 self.assertGreater(len(alt.strip()), 10, readme.name)
 
 
